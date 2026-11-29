@@ -8,9 +8,14 @@ export class PriorityQueue<T> {
     isHigherPriority: (a: T, b: T) => boolean,
     initialElements?: Iterable<T>,
   ) {
-    this.#data =
-      initialElements !== undefined ? Array.from(initialElements) : []
+    this.#data = []
     this.#isHigherPriority = isHigherPriority
+
+    if (initialElements) {
+        for (const element of initialElements) {
+            this.push(element)
+        }
+    }
   }
 
   push(x: T) {

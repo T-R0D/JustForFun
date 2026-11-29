@@ -77,27 +77,6 @@ function collectTupleLongest(
   return [tuple, !allDone]
 }
 
-export function* chunks<T>(
-  iterable: Iterable<T>,
-  n: number,
-): IteratorObject<T[]> {
-  const iterator = iterable[Symbol.iterator]()
-  while (true) {
-    const chunk: T[] = []
-    for (const _ of range({ stop: n })) {
-      const next = iterator.next()
-      if (next.done) {
-        if (chunk.length > 0) {
-          yield chunk
-        }
-        return
-      }
-      chunk.push(next.value)
-    }
-    yield chunk
-  }
-}
-
 export function* enumerate<T>(
   iterable: Iterable<T>,
 ): IteratorObject<[number, T], undefined> {
@@ -108,43 +87,79 @@ export function* enumerate<T>(
   }
 }
 
+export function* enumeratePost<T>(
+  iterable: Iterable<T>,
+): IteratorObject<[T, number], undefined> {
+  let i = 0
+  for (const x of iterable) {
+    yield [x, i]
+    i += 1
+  }
+}
+
+export function* chunks<T>(
+  iterable: Iterable<T>,
+  n: number,
+): IteratorObject<T[]> {
+  const iterator = iterable[Symbol.iterator]()
+  try {
+    while (true) {
+      const chunk: T[] = []
+      for (const _ of range({ stop: n })) {
+        const next = iterator.next()
+        if (next.done) {
+          if (chunk.length > 0) {
+            yield chunk
+          }
+          return
+        }
+        chunk.push(next.value)
+      }
+      yield chunk
+    }
+  } finally {
+    iterator.return?.()
+  }
+}
+
 export function* windows<T>(
   iterable: Iterable<T>,
   size: number,
   shiftBy: number = 1,
 ): IteratorObject<T[]> {
   const iterator = iterable[Symbol.iterator]()
-  const window = new Dequeue<T>()
-  for (const _ of range({ stop: size })) {
-    const next = iterator.next()
-    if (next.done) {
-      break
-    }
-    window.push(next.value)
-  }
-
-  if (window.size() === 0) {
-    return
-  }
-
-  yield Array.from(window)
-
-  while (true) {
-    for (const _ of range({ stop: shiftBy })) {
-      window.pop()
-    }
-
-    for (const _ of range({ stop: shiftBy })) {
+  try {
+    const window = new Dequeue<T>()
+    for (const _ of range({ stop: size })) {
       const next = iterator.next()
       if (next.done) {
-        if (window.size() > 0) {
-          yield Array.from(window)
-        }
-        return
+        break
       }
       window.push(next.value)
     }
 
+    if (window.size() < size) {
+      return
+    }
+
     yield Array.from(window)
+
+    while (true) {
+      for (const _ of range({ stop: shiftBy })) {
+        window.pop()
+      }
+
+      for (const _ of range({ stop: shiftBy })) {
+        const next = iterator.next()
+        if (next.done) {
+          return
+        }
+        window.push(next.value)
+      }
+
+      yield Array.from(window)
+    }
+  } finally {
+    iterator.return?.()
   }
 }

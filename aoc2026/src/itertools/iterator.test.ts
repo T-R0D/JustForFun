@@ -77,20 +77,20 @@ describe("chunks", () => {
 describe("windows", () => {
   it("produces a standard sliding window", () => {
     const result = windows(range({ stop: 4 }), 2).toArray()
-    expect(result).toEqual([[0, 1], [1, 2], [2, 3], [3]])
+    expect(result).toEqual([[0, 1], [1, 2], [2, 3]])
   })
 
-  it("produces a partial window when the iterable doesn't have enough elements", () => {
+  it("produces no windows when the iterable doesn't have enough elements", () => {
     const result = windows(range({ stop: 1 }), 2).toArray()
-    expect(result).toEqual([[0]])
+    expect(result).toEqual([])
   })
 
   it("can do a sliding window with a translation of more than 1", () => {
-    const result = windows(range({ stop: 6 }), 3, 2).toArray()
+    const result = windows(range({ stop: 7 }), 3, 2).toArray()
     expect(result).toEqual([
       [0, 1, 2],
       [2, 3, 4],
-      [4, 5],
+      [4, 5, 6],
     ])
   })
 })
