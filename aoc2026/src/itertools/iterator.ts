@@ -87,6 +87,16 @@ export function* enumerate<T>(
   }
 }
 
+export function* enumeratePost<T>(
+  iterable: Iterable<T>,
+): IteratorObject<[T, number], undefined> {
+  let i = 0
+  for (const x of iterable) {
+    yield [x, i]
+    i += 1
+  }
+}
+
 export function* chunks<T>(
   iterable: Iterable<T>,
   n: number,
@@ -128,7 +138,7 @@ export function* windows<T>(
       window.push(next.value)
     }
 
-    if (window.size() === 0) {
+    if (window.size() < size) {
       return
     }
 
@@ -142,9 +152,6 @@ export function* windows<T>(
       for (const _ of range({ stop: shiftBy })) {
         const next = iterator.next()
         if (next.done) {
-          if (window.size() > 0) {
-            yield Array.from(window)
-          }
           return
         }
         window.push(next.value)
