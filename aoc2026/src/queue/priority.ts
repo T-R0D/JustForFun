@@ -12,9 +12,9 @@ export class PriorityQueue<T> {
     this.#isHigherPriority = isHigherPriority
 
     if (initialElements) {
-        for (const element of initialElements) {
-            this.push(element)
-        }
+      for (const element of initialElements) {
+        this.push(element)
+      }
     }
   }
 
