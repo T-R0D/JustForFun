@@ -94,7 +94,7 @@ function findMaximumDistanceOfProgram(program: WaypointColor[]): number {
     let nextAvailable = location
     for (let j = 0; j < WAYPOINT_SEQUENCE.length; j += 1) {
       const preferred = preferenceForColor[j]!
-      if (colorsToUse.get(preferred) ?? 0 > 0) {
+      if ((colorsToUse.get(preferred) ?? 0) > 0) {
         nextAvailable = preferred
         colorsToUse.set(nextAvailable, colorsToUse.get(preferred)! - 1)
         break
