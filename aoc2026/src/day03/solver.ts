@@ -15,6 +15,14 @@ export class Solver {
       return nSquares.toString()
     })
   }
+
+  solveFast(input: string): Result<string, any> {
+    return parseMap(input).map((cellMap) => {
+      const nSquares = countGridAlignedSquaresWithTreeCornersFast(cellMap)
+      const nSquares2 = countSquaresWithTreeCornersFast(cellMap)
+      return `Part 1: ${nSquares} | Part 2: ${nSquares2}`
+    })
+  }
 }
 
 type CellStatus = "#" | "."
@@ -62,6 +70,54 @@ function countGridAlignedSquaresWithTreeCorners(
   return nSquares
 }
 
+function countGridAlignedSquaresWithTreeCornersFast(
+  cellMap: CellStatus[][],
+): number {
+  const m = cellMap.length
+  const n = cellMap[0]?.length ?? 0
+
+  const treeLocations: [number, number][] = []
+  for (let i = 0; i < m; i += 1) {
+    for (let j = 0; j < n; j += 1) {
+      if (cellMap[i]?.[j] === TREE) {
+        treeLocations.push([i, j])
+      }
+    }
+  }
+
+  let nSquares = 0
+  for (let a = 0; a < treeLocations.length; a += 1) {
+    for (let b = a + 1; b < treeLocations.length; b += 1) {
+      const [i, j] = treeLocations[a]!
+      const [i2, j2] = treeLocations[b]!
+
+      if (!(i === i2 && j < j2)) {
+        continue
+      }
+
+      const squareSize = j2 - j
+      const corners = [
+        [i, j],
+        [i, j + squareSize],
+        [i + squareSize, j + squareSize],
+        [i + squareSize, j],
+      ] satisfies [number, number][]
+      const cornersAreTrees = corners.every(([i, j]) => {
+        if (i < 0 || m <= i || j < 0 || n <= j) {
+          return false
+        }
+        return cellMap[i]?.[j] === TREE
+      })
+
+      if (cornersAreTrees) {
+        nSquares += 1
+      }
+    }
+  }
+
+  return nSquares
+}
+
 function countSquaresWithTreeCorners(cellMap: CellStatus[][]): number {
   const m = cellMap.length
   const n = cellMap[0]?.length ?? 0
@@ -104,5 +160,52 @@ function countSquaresWithTreeCorners(cellMap: CellStatus[][]): number {
       }
     }
   }
+  return nSquares
+}
+
+function countSquaresWithTreeCornersFast(cellMap: CellStatus[][]): number {
+  const m = cellMap.length
+  const n = cellMap[0]?.length ?? 0
+
+  const treeLocations: [number, number][] = []
+  for (let i = 0; i < m; i += 1) {
+    for (let j = 0; j < n; j += 1) {
+      if (cellMap[i]?.[j] === TREE) {
+        treeLocations.push([i, j])
+      }
+    }
+  }
+
+  let nSquares = 0
+  for (let a = 0; a < treeLocations.length; a += 1) {
+    for (let b = a + 1; b < treeLocations.length; b += 1) {
+      const [i, j] = treeLocations[a]!
+      const [i2, j2] = treeLocations[b]!
+
+      if (!(i <= i2 && j < j2)) {
+        continue
+      }
+
+      const squareSize = j2 - j
+      const torsionOffset = i2 - i
+      const corners = [
+        [i, j],
+        [i + torsionOffset, j + squareSize],
+        [i + squareSize + torsionOffset, j + squareSize - torsionOffset],
+        [i + squareSize, j - torsionOffset],
+      ] satisfies [number, number][]
+      const cornersAreTrees = corners.every(([i, j]) => {
+        if (i < 0 || m <= i || j < 0 || n <= j) {
+          return false
+        }
+        return cellMap[i]?.[j] === TREE
+      })
+
+      if (cornersAreTrees) {
+        nSquares += 1
+      }
+    }
+  }
+
   return nSquares
 }
