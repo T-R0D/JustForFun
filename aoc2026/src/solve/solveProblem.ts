@@ -13,6 +13,7 @@ import { Solver as Day10Solver } from "../day10"
 import { Solver as Day11Solver } from "../day11"
 import { Solver as Day12Solver } from "../day12"
 import { Result } from "../monad"
+import { FILE_TRAILING_LINE_ENDING } from "../string"
 
 export async function solveProblem({
   day,
@@ -83,5 +84,5 @@ type SolverT = {
 export function readInput(inputFilePath: string): Result<string, any> {
   return Result.try(() =>
     readFileSync(inputFilePath, { encoding: "utf8" }),
-  ).map((fileData) => fileData.replace(/\r?\n$/, ""))
+  ).map((fileData) => fileData.replace(FILE_TRAILING_LINE_ENDING, ""))
 }
