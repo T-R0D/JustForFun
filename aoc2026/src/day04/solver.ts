@@ -18,7 +18,8 @@ export class Solver {
       const rejoinedBarcode = lines.reduce((acc, line) => {
         return acc.concat(line)
       }, [])
-      const instructionsRequired = findMinimumInstructionsToPrintBarcode(rejoinedBarcode)
+      const instructionsRequired =
+        findMinimumInstructionsToPrintBarcode(rejoinedBarcode)
       return instructionsRequired.toString()
     })
   }
@@ -58,7 +59,10 @@ function findMinimumInstructionsToPrintBarcode(line: BarcodeSymbol[]): number {
 }
 
 function findCoveringInstructionSet(line: BarcodeSymbol[]): BarcodeSymbol[] {
-  chunkSearch: for (const chunkSize of range({ start: 1, stop: line.length + 1 })) {
+  chunkSearch: for (const chunkSize of range({
+    start: 1,
+    stop: line.length + 1,
+  })) {
     const candidate: BarcodeSymbol[] = Array(chunkSize).fill("?")
     for (const j of range({ stop: line.length, step: chunkSize })) {
       scan: for (let i = 0; i < chunkSize && j + i < line.length; i += 1) {

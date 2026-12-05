@@ -25,7 +25,7 @@ describe("Solver", () => {
     })
   }
 
-const secondExample = `rro??
+  const secondExample = `rro??
                       |?g
                       |?g???
                       |??r?????
