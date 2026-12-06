@@ -1,1 +1,1 @@
-export { basicGraphSearch } from "./graphSearch"
+export { basicGraphSearch, type SearchStateAndPath } from "./graphSearch"
