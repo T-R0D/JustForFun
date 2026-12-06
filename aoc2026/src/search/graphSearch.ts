@@ -18,12 +18,14 @@ export function basicGraphSearch<Q extends Queue<SearchStateAndPath<S>>, S>({
   isGoal,
   nextStates,
   stateToString = JSON.stringify,
+  isSkip = () => false,
 }: {
   queue: Q
   initialState: S
   isGoal: (s: S) => boolean
   nextStates: (s: S) => S[]
   stateToString?: (s: S) => string
+  isSkip?: (s: S) => boolean
 }): Option<SearchStateAndPath<S>> {
   const seen = new Set<string>()
   queue.push({ state: initialState, path: [initialState] })
@@ -44,6 +46,10 @@ export function basicGraphSearch<Q extends Queue<SearchStateAndPath<S>>, S>({
       continue searchLoop
     }
     seen.add(stateStr)
+
+    if (isSkip(currentStateAndPath.state)) {
+      continue searchLoop
+    }
 
     for (const state of nextStates(currentStateAndPath.state)) {
       const path = structuredClone(currentStateAndPath.path).concat(state)
